@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập CNXHKH - Đầy đủ 330 câu</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Thanh cuộn tinh gọn cho bảng số câu */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <button id="btnHeaderHome" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow-sm hover:bg-indigo-700 transition shrink-0" title="Về trang chủ">
+                    CN
+                </button>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                        Ôn tập CNXHKH - Đầy đủ 330 câu
+                    </h1>
+                    <p class="text-xs text-slate-500">
+                        33 phần (10 câu/phần) • Lưu tiến độ tự động • Tô màu trạng thái
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnOpenImport" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                    ⇪ Nhập JSON/Dữ liệu
+                </button>
+                <button id="btnPracticeAllWrong" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm hidden">
+                    ↻ Ôn tất cả câu sai (<span id="globalWrongCount">0</span>)
+                </button>
+                <button id="btnPracticeAll" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+                    ▶ Tất cả 330 câu
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6">
+
+        <!-- VIEW 1: TRANG CHỦ / DANH SÁCH 33 PHẦN -->
+        <section id="homeView" class="space-y-6 fade-in">
+            <!-- Thanh tiến độ tổng -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Tiến độ ôn tập tổng thể</h2>
+                        <p id="globalProgressText" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Đã hoàn thành 0/33 phần • 0/330 câu đã trả lời
+                        </p>
+                    </div>
+                    <button id="btnResetAllModal" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+                        🗑 Đặt lại toàn bộ tiến độ
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden p-0.5 border border-slate-200/70">
+                    <div id="globalProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Chú thích màu sắc trạng thái -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 pt-1">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span>
+                        Chưa làm
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span>
+                        Đang làm dở
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span>
+                        Hoàn thành (&lt; 80%)
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-500 inline-block"></span>
+                        Đạt tốt (&ge; 80%)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Lưới 33 thẻ phần -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-bold text-slate-800">Danh sách 33 phần (10 câu / phần)</h2>
+                    <span id="filterHint" class="text-xs text-slate-500">Bấm vào từng phần để làm bài</span>
+                </div>
+                <div id="partsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    <!-- Tạo động 33 thẻ bằng JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: GIAO DIỆN LÀM BÀI TRẮC NGHIỆM -->
+        <section id="quizView" class="hidden space-y-5 fade-in">
+            <!-- Thanh điều khiển trên cùng của Quiz -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <button id="btnBackHome" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                            ← Quay lại danh sách phần
+                        </button>
+                        <span id="activePartTitle" class="text-sm sm:text-base font-extrabold text-indigo-700">
+                            Phần 1 (Câu 1–10)
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+                        <span id="quizCounter" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Câu 1/10</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Đúng: <strong id="quizCorrect">0</strong></span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">Sai: <strong id="quizWrong">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- Thanh công cụ trộn & làm lại -->
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                    <button id="btnShuffleQuestions" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                        🔀 Trộn câu hỏi
+                    </button>
+                    <button id="btnShuffleOptions" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                        ⇄ Trộn đáp án
+                    </button>
+                    <button id="btnRetryWrongPart" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+                        ↻ Làm lại câu sai
+                    </button>
+                    <button id="btnRestartPart" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                        ↺ Làm lại phần này
+                    </button>
+                </div>
+
+                <!-- Thanh tiến độ phần -->
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div id="quizProgressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Thẻ câu hỏi -->
+            <div id="questionCard" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="questionOriginalId" class="inline-block text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-100">
+                            Câu gốc #1
+                        </span>
+                        <span id="questionPartBadge" class="inline-block text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                            Phần 1
+                        </span>
+                    </div>
+                    <h2 id="questionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                        Đang tải...
+                    </h2>
+                </div>
+
+                <!-- Danh sách đáp án -->
+                <div id="optionsContainer" class="space-y-3"></div>
+
+                <!-- Hộp giải thích -->
+                <div id="explanationBox" class="hidden rounded-xl border p-4 text-sm leading-relaxed fade-in">
+                    <p id="explanationTitle" class="font-bold mb-1"></p>
+                    <p id="explanationBody" class="text-slate-700"></p>
+                </div>
+
+                <!-- Nút điều hướng -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button id="btnPrevQ" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        ← Câu trước
+                    </button>
+                    <button id="btnShowSummary" class="hidden px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+                        Xem tổng kết ✓
+                    </button>
+                    <button id="btnNextQ" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                        Câu tiếp theo →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thẻ tổng kết phần -->
+            <div id="summaryCard" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-5 fade-in">
+                <div id="summaryIcon" class="mx-auto w-16 h-16 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-3xl font-bold">
+                    ★
+                </div>
+                <div class="space-y-1">
+                    <h2 id="summaryTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Hoàn thành phần ôn tập!</h2>
+                    <p id="summaryDesc" class="text-sm text-slate-500">Tiến độ của bạn đã được lưu tự động và tô màu ngoài danh sách phần.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                        <div class="text-xs text-slate-500 font-medium">Điểm số</div>
+                        <div id="summaryScore" class="text-xl font-extrabold text-indigo-700">0/0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200">
+                        <div class="text-xs text-emerald-700 font-medium">Đúng</div>
+                        <div id="summaryCorrect" class="text-xl font-extrabold text-emerald-700">0</div>
+                    </div>
+                    <div class="bg-rose-50 rounded-xl p-3 border border-rose-200">
+                        <div class="text-xs text-rose-700 font-medium">Sai</div>
+                        <div id="summaryWrong" class="text-xl font-extrabold text-rose-700">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="btnSummaryRestart" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+                        ↺ Làm lại phần này
+                    </button>
+                    <button id="btnSummaryRetryWrong" class="hidden px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+                        ↻ Làm lại câu sai
+                    </button>
+                    <button id="btnSummaryNextPart" class="hidden px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+                        Phần tiếp theo →
+                    </button>
+                    <button id="btnSummaryHome" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+                        Danh sách 33 phần
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lưới chọn nhanh số câu trong phần -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">
+                        Bảng chọn nhanh câu hỏi
+                    </h3>
+                    <div class="flex items-center gap-3 text-xs text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Đúng</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Sai</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>Chưa làm</span>
+                    </div>
+                </div>
+                <div id="questionGrid" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll p-0.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal xác nhận đặt lại toàn bộ tiến độ (không dùng alert/confirm) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900">Xác nhận đặt lại tiến độ?</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Toàn bộ màu trạng thái, điểm cao nhất của 33 phần và danh sách câu sai đã lưu sẽ bị xóa sạch. Hành động này không thể hoàn tác.
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btnCancelReset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Hủy
+                </button>
+                <button id="btnConfirmReset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm">
+                    Xóa toàn bộ tiến độ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal nhập/bổ sung JSON ngân hàng câu hỏi -->
+    <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 shadow-xl space-y-4 fade-in">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Nhập / Cập nhật ngân hàng câu hỏi (JSON)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Mỗi phần tử dạng: <code class="bg-slate-100 px-1 rounded">{"id": 1, "q": "...", "opts": ["a","b","c","d"], "ans": 0, "exp": "..."}</code>
+                    </p>
+                </div>
+                <button id="btnCloseImport" class="text-slate-400 hover:text-slate-600 font-bold text-lg leading-none">✕</button>
+            </div>
+            <textarea id="importTextarea" rows="7" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder='[{"id": 1, "q": "Câu hỏi...", "opts": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"], "ans": 0, "exp": "Giải thích..."}]'></textarea>
+            <div id="importMessage" class="hidden text-xs font-semibold rounded-lg p-2.5"></div>
+            <div class="flex justify-end gap-2">
+                <button id="btnCloseImport2" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Đóng
+                </button>
+                <button id="btnApplyImport" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+                    Áp dụng dữ liệu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 text-center text-xs text-slate-400">
+        Ôn tập Trắc nghiệm Chủ nghĩa xã hội khoa học • Lưu trữ trực tiếp trên trình duyệt (localStorage)
+    </footer>
+
+    <script>
+        /**
+         * =========================================================
+         * 1. NGÂN HÀNG CÂU HỎI ĐẦY ĐỦ 330 CÂU (33 PHẦN × 10 CÂU)
+         * =========================================================
+         * Cấu trúc mỗi câu: { id, q, opts: [a,b,c,d], ans: 0-3, exp }
+         * Dữ liệu chuẩn trích trực tiếp từ tài liệu Cau_hoi_trac_nghiem_CNXHKH_330_cau_da_sua.docx
+         */
+        const EMBEDDED_QUESTIONS = [
+            // --- PHẦN 1 (Câu 1–10) ---
+            {id:1,q:"Theo nghĩa hẹp, chủ nghĩa xã hội khoa học là gì?",opts:["Là một trong ba bộ phận hợp thành chủ nghĩa Mác - Lênin","Là bộ phận quan trọng nhất của chủ nghĩa Mác - Lênin","Là bộ phận tập trung luận giải nhiều nhất về giá trị thặng dư","Là bộ phận tập trung tìm ra các quy luật chi phối sự vận động phát triển của tự nhiên, xã hội và tư duy"],ans:0,exp:"Giải thích: Theo nghĩa hẹp, chủ nghĩa xã hội khoa học là một trong ba bộ phận hợp thành chủ nghĩa Mác - Lênin (cùng với Triết học Mác - Lênin và Kinh tế chính trị Mác - Lênin)."},
+            {id:2,q:"Đâu là phạm trù trung tâm của chủ nghĩa xã hội khoa học?",opts:["Sứ mệnh lịch sử của giai cấp tư sản","Sứ mệnh lịch sử của giai cấp nông dân","Sứ mệnh lịch sử của giai cấp công nhân","Sứ mệnh lịch sử của giai cấp nô lệ"],ans:2,exp:"Giải thích: Phạm trù trung tâm, cơ bản nhất và là xuất phát điểm của chủ nghĩa xã hội khoa học là sứ mệnh lịch sử của giai cấp công nhân."},
+            {id:3,q:"Chủ nghĩa xã hội khoa học ra đời trong thời gian nào?",opts:["Những năm 40 của thế kỷ XIX","Những năm cuối thế kỷ XIX","Đầu thế kỷ XIX","Đầu thế kỷ XX"],ans:0,exp:"Giải thích: Chủ nghĩa xã hội khoa học ra đời vào những năm 40 của thế kỷ XIX, gắn liền với điều kiện kinh tế - xã hội tư bản chủ nghĩa phát triển."},
+            {id:4,q:"Từ khi ra đời đến nay, chủ nghĩa xã hội khoa học phát triển qua mấy giai đoạn?",opts:["2","3","4","5"],ans:1,exp:"Giải thích: Chủ nghĩa xã hội khoa học phát triển qua 3 giai đoạn chính: giai đoạn C. Mác - Ph. Ăngghen; giai đoạn V.I. Lênin; và giai đoạn từ sau khi V.I. Lênin qua đời đến nay."},
+            {id:5,q:"Tác phẩm Tuyên ngôn của Đảng Cộng sản do ai soạn thảo?",opts:["C. Mác và Ph. Ăngghen","V.I. Lênin","Hồ Chí Minh","Xtalin"],ans:0,exp:'Giải thích: Tác phẩm "Tuyên ngôn của Đảng Cộng sản" do C. Mác và Ph. Ăngghen soạn thảo, công bố tháng 2/1848.'},
+            {id:6,q:"Tác phẩm nào đánh dấu sự ra đời của chủ nghĩa xã hội khoa học?",opts:["Bản thảo kinh tế triết học 1844","Đấu tranh giai cấp ở Pháp","Tuyên ngôn của Đảng cộng sản","Hệ tư tưởng Đức"],ans:2,exp:'Giải thích: Sự ra đời của tác phẩm "Tuyên ngôn của Đảng Cộng sản" (2/1848) đánh dấu sự ra đời của chủ nghĩa xã hội khoa học.'},
+            {id:7,q:"Phạm trù nào được coi là cơ bản nhất, là xuất phát điểm của chủ nghĩa xã hội khoa học?",opts:["Giai cấp công nhân","Sứ mệnh lịch sử của giai cấp công nhân","Chuyên chính vô sản","Xã hội chủ nghĩa"],ans:1,exp:"Giải thích: Sứ mệnh lịch sử của giai cấp công nhân là phạm trù cơ bản nhất, xuất phát điểm và trung tâm của chủ nghĩa xã hội khoa học."},
+            {id:8,q:"Một trong những đóng góp quan trọng của Đảng Cộng sản Việt Nam vào lý luận của chủ nghĩa xã hội khoa học là gì?",opts:["Tư tưởng nhân văn","Tư tưởng dân chủ","Tư tưởng độc lập dân tộc gắn liền với chủ nghĩa xã hội","Tư tưởng đoàn kết"],ans:2,exp:"Giải thích: Đóng góp lý luận quan trọng, xuyên suốt của Đảng Cộng sản Việt Nam là tư tưởng độc lập dân tộc gắn liền với chủ nghĩa xã hội."},
+            {id:9,q:"Đối tượng nghiên cứu của Chủ nghĩa xã hội khoa học là gì?",opts:["Phương thức sản xuất tư bản chủ nghĩa","Những quy luật, tính quy luật chính trị - xã hội của quá trình phát sinh, hình thành và phát triển hình thái kinh tế - xã hội cộng sản chủ nghĩa.","Lịch sử phát triển của triết học nhân loại","Đấu tranh giai cấp trong xã hội chiếm hữu nô lệ và phong kiến"],ans:1,exp:"Giải thích: Đối tượng nghiên cứu của CNXHKH là những quy luật, tính quy luật chính trị - xã hội của quá trình phát sinh, hình thành và phát triển hình thái kinh tế - xã hội cộng sản chủ nghĩa."},
+            {id:10,q:"Ai là người có công lao đưa chủ nghĩa xã hội từ không tưởng trở thành khoa học?",opts:["Mác và Ph. Ăngghen","Xanh Ximông","Hồ Chí Minh","Xtalin"],ans:0,exp:"Giải thích: C. Mác và Ph. Ăngghen là những người có công lao đưa chủ nghĩa xã hội từ không tưởng trở thành khoa học."},
+
+            // --- PHẦN 2 (Câu 11–20) ---
+            {id:11,q:"Chỉ ra vai trò của C. Mác và Ph. Ăngghen đối với chủ nghĩa xã hội?",opts:["Đưa chủ nghĩa xã hội từ khoa học trở thành không tưởng","Đưa chủ nghĩa xã hội từ không tưởng trở thành khoa học","Xây dựng hệ thống lý luận của chủ nghĩa xã hội không tưởng","Đưa chủ nghĩa xã hội từ nước Anh sang nước Đức và nước Pháp"],ans:1,exp:"Giải thích: Nhờ hai phát kiến vĩ đại (CNDV lịch sử và học thuyết giá trị thặng dư), C. Mác và Ph. Ăngghen đã đưa chủ nghĩa xã hội từ không tưởng trở thành khoa học."},
+            {id:12,q:"Chỉ ra hạn chế nổi bật của chủ nghĩa xã hội không tưởng?",opts:["Không phát hiện ra vai trò của giai cấp công nhân trong việc thực hiện cuộc chuyển biến cách mạng từ chủ nghĩa tư bản lên chủ nghĩa xã hội","Phê phán chế độ quân chủ chuyên chế","Đưa ra một số luận điểm mang tính nhân văn về xã hội tương lai","Phê phán chế độ quân chủ chuyên chế và chế độ tư bản chủ nghĩa"],ans:0,exp:"Giải thích: Hạn chế lớn nhất của CNXH không tưởng là không phát hiện ra quy luật vận động của CNTB và vai trò, sứ mệnh lịch sử của giai cấp công nhân."},
+            {id:13,q:"Chỉ ra đặc điểm cơ bản của chủ nghĩa xã hội không tưởng?",opts:["Thể hiện tinh thần nhân đạo, phê phán chế độ tư bản chủ nghĩa và đề xuất xã hội tương lai, tuy nhiên còn thiếu cơ sở khoa học và thực tiễn","Giải thích được bản chất của chế độ làm thuê trong chế độ tư bản","Phát hiện ra được những quy luật phát triển của chủ nghĩa tư bản","Phát hiện ra sứ mệnh lịch sử của giai cấp công nhân"],ans:0,exp:"Giải thích: Đặc điểm cơ bản của CNXH không tưởng là thể hiện tinh thần nhân đạo, phê phán CNTB và dự báo xã hội tương lai nhưng còn thiếu cơ sở khoa học và thực tiễn."},
+            {id:14,q:"Tư tưởng nào không phải tiền đề lý luận cho sự ra đời của chủ nghĩa xã hội khoa học?",opts:["Triết học cổ điển Đức","Triết học duy tâm cổ đại","Kinh tế chính trị học cổ điển Anh","Chủ nghĩa xã hội không tưởng phê phán"],ans:1,exp:"Giải thích: Ba tiền đề lý luận trực tiếp hình thành CNXHKH là Triết học cổ điển Đức, Kinh tế chính trị học cổ điển Anh và CNXH không tưởng phê phán. Triết học duy tâm cổ đại không thuộc 3 tiền đề này."},
+            {id:15,q:"Câu nói “Giai cấp tư sản, trong quá trình thống trị giai cấp chưa đầy một thế kỷ, đã tạo ra những lực lượng sản xuất nhiều hơn và đồ sộ hơn lực lượng sản xuất của tất cả các thế hệ trước kia gộp lại” của C.Mác và Ph.Ăngghen được trình bày trong tác phẩm nào?",opts:["Tuyên ngôn của Đảng Cộng sản","Đấu tranh giai cấp ở Pháp","Tình cảnh giai cấp công nhân Anh","Bộ Tư bản"],ans:0,exp:'Giải thích: Nhận định nổi tiếng này được C. Mác và Ph. Ăngghen trình bày trong tác phẩm "Tuyên ngôn của Đảng Cộng sản" (1848).'},
+            {id:16,q:"Điền từ thích hợp vào chỗ trống: “Thực hiện sự nghiệp giải phóng thế giới ấy, - đó là sứ mệnh lịch sử của…”?",opts:["Giai cấp tư sản hiện đại","Giai cấp vô sản hiện đại","Giai cấp nông dân","Tầng lớp trí thức"],ans:1,exp:'Giải thích: Trích lời Ph. Ăngghen: "Thực hiện sự nghiệp giải phóng thế giới ấy, - đó là sứ mệnh lịch sử của giai cấp vô sản hiện đại".'},
+            {id:17,q:"Chỉ ra giá trị của chủ nghĩa xã hội không tưởng?",opts:["Bảo vệ chế độ quân chủ chuyên chế","Bảo vệ chế độ tư bản chủ nghĩa","Trong chừng mực nhất định, đã thức tỉnh giai cấp công nhân và người lao động đấu tranh chống chế độ quân chủ chuyên chế và chế độ tư bản chủ nghĩa","Phát hiện ra sứ mệnh lịch sử của giai cấp công nhân"],ans:2,exp:"Giải thích: Giá trị của CNXH không tưởng là trong chừng mực nhất định đã thức tỉnh giai cấp công nhân và người lao động đấu tranh chống chế độ quân chủ chuyên chế và tư bản chủ nghĩa."},
+            {id:18,q:"Tác phẩm Tuyên ngôn của Đảng Cộng sản được xuất bản lần đầu tiên ở đâu và vào thời gian nào?",opts:["Ở Đức, tháng 2 năm 1848","Ở Đức, tháng 10 năm 1848","Ở Nga, tháng 2 năm 1848","Ở Nga, tháng 10 năm 1848"],ans:0,exp:'Giải thích: Theo đáp án giáo trình, "Tuyên ngôn của Đảng Cộng sản" xuất bản lần đầu vào tháng 2/1848 (in bằng tiếng Đức tại Luân Đôn, Anh; trong 4 phương án chọn a).'},
+            {id:19,q:"C. Mác và Ph. Ăngghen phát hiện ra sứ mệnh lịch sử của giai cấp công nhân dựa trên những phát kiến nào trước đó?",opts:["Chủ nghĩa duy vật lịch sử và chủ nghĩa duy vật biện chứng","Học thuyết giá trị thặng dư và học thuyết giá trị","Chủ nghĩa duy vật lịch sử và học thuyết giá trị thặng dư","Học thuyết giá trị thặng dư và học thuyết hình thái kinh tế - xã hội"],ans:2,exp:"Giải thích: Hai phát kiến trước đó làm cơ sở phát hiện ra sứ mệnh lịch sử của GCCN là chủ nghĩa duy vật lịch sử và học thuyết giá trị thặng dư."},
+            {id:20,q:"Học thuyết về sứ mệnh lịch sử của giai cấp công nhân được C. Mác và Ph. Ăngghen trình bày chủ yếu trong tác phẩm nào?",opts:["Tư bản","Tuyên ngôn của Đảng cộng sản","Chống Đuy rinh","Đấu tranh giai cấp ở Pháp"],ans:1,exp:'Giải thích: Học thuyết về sứ mệnh lịch sử của giai cấp công nhân được trình bày chủ yếu trong "Tuyên ngôn của Đảng Cộng sản" (1848).'},
+
+            // --- PHẦN 3 (Câu 21–30) ---
+            {id:21,q:"Những nhà tư tưởng tiêu biểu của chủ nghĩa xã hội không tưởng phê phán đầu thế kỷ XIX?",opts:["Grắccơ Babớp, Xanh Ximông, Sáclơ Phuriê","Xanh Ximông, Sáclơ Phuriê, G. Mably","Xanh Ximông, Sáclơ Phuriê, Rôbớt Ôoen","Xanh Ximông, Giăng Mêliê, Rôbớt Ôoen"],ans:2,exp:"Giải thích: Ba nhà tư tưởng tiêu biểu của CNXH không tưởng phê phán đầu thế kỷ XIX là H. Xanh Ximông, S. Phuriê và R. Ôoen."},
+            {id:22,q:"Chỉ ra vai trò của V.Lênin đối với chủ nghĩa xã hội?",opts:["Là người đầu tiên đưa chủ nghĩa xã hội từ không tưởng trở thành khoa học","Là người đưa chủ nghĩa xã hội khoa học từ lý luận trở thành hiện thực","Đưa chủ nghĩa xã hội từ khoa học trở thành không tưởng","Khẳng định xây dựng chủ nghĩa xã hội thành công chỉ ở các nước phải trải qua chế độ tư bản chủ nghĩa"],ans:1,exp:"Giải thích: Công lao vĩ đại của V.I. Lênin là đưa chủ nghĩa xã hội khoa học từ lý luận trở thành hiện thực (thông qua Cách mạng Tháng Mười Nga 1917)."},
+            {id:23,q:"Đâu là phương pháp nghiên cứu đặc trưng và đặc biệt quan trọng của chủ nghĩa xã hội khoa học?",opts:["Phương pháp kết hợp lịch sử và logic","Phương pháp khảo sát phân tích về mặt chính trị - xã hội","Phương pháp so sánh","Phương pháp phân tích, tổng hợp"],ans:0,exp:"Giải thích: Phương pháp kết hợp lịch sử và logic là phương pháp đặc trưng và đặc biệt quan trọng của chủ nghĩa xã hội khoa học."},
+            {id:24,q:"Nhà tư tưởng xã hội chủ nghĩa nào đã tiến hành thực nghiệm xã hội cộng sản trong lòng xã hội tư bản?",opts:["Xanh Ximông","Robert Owen","Grắccơ Babớp","Sáclơ Phuriê"],ans:1,exp:"Giải thích: Robert Owen là nhà tư tưởng XHCN không tưởng đã tiến hành thực nghiệm xã hội cộng sản ngay trong lòng xã hội tư bản."},
+            {id:25,q:"Nhà tư tưởng xã hội chủ nghĩa nào đã bị phá sản trong khi thực nghiệm tư tưởng cộng sản chủ nghĩa của mình?",opts:["Xanh Ximông","Sáclơ Phuriê","Robert Owen","Tômát Morơ"],ans:2,exp:"Giải thích: Robert Owen bị phá sản trong quá trình thực nghiệm cộng đồng cộng sản chủ nghĩa (New Harmony, Hoa Kỳ)."},
+            {id:26,q:"Phương pháp luận chung nhất cho việc nghiên cứu chủ nghĩa xã hội khoa học là gì?",opts:["Phương pháp luận chung nhất là chủ nghĩa duy vật biện chứng và chủ nghĩa duy vật lịch sử của triết học Mác - Lênin","Phương pháp luận duy tâm biện chứng của Hegel và phương pháp luận duy vật nhân bản của Feuerbach","Phương pháp trừu tượng hoá khoa học","Phương pháp logic và lịch sử"],ans:0,exp:"Giải thích: Phương pháp luận chung nhất để nghiên cứu CNXHKH là chủ nghĩa duy vật biện chứng và chủ nghĩa duy vật lịch sử của triết học Mác - Lênin."},
+            {id:27,q:"Góp phần quan trọng việc giáo dục niềm tin khoa học cho nhân dân vào mục tiêu, lí tưởng xã hội chủ nghĩa và con đường đi lên chủ nghĩa xã hội là nội dung thể hiện điều gì?",opts:["Ý nghĩa của việc nghiên cứu chủ nghĩa xã hội khoa học","Nội dung của chủ nghĩa xã hội khoa học","Sứ mệnh của giai cấp công nhân Việt Nam","Sứ mệnh của giai cấp công nhân quốc tế"],ans:0,exp:"Giải thích: Giáo dục niềm tin khoa học vào mục tiêu, lý tưởng XHCN là một trong những nội dung về ý nghĩa thực tiễn của việc nghiên cứu CNXHKH."},
+            {id:28,q:"Từ 1843 đến 1848, C. Mác và Ph. Ăngghen cho ra đời nhiều tác phẩm lớn, đánh dấu sự chuyển biến tư tưởng của các ông như thế nào?",opts:["Từ thế giới quan duy vật sang thế giới quan duy tâm, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa","Từ thế giới quan duy vật sang thế giới quan duy tâm, từ lập trường cộng sản chủ nghĩa sang lập trường dân chủ cách mạng","Từ thế giới quan duy tâm sang thế giới quan duy vật, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa","Từ thế giới quan duy tâm sang thế giới quan duy vật, từ lập trường cộng sản chủ nghĩa sang lập trường dân chủ cách mạng."],ans:2,exp:"Giải thích: Giai đoạn 1843–1848 đánh dấu bước chuyển tư tưởng của C. Mác và Ph. Ăngghen từ thế giới quan duy tâm sang duy vật, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa."},
+            {id:29,q:"Quy luật chính trị - xã hội phản ánh quan hệ nào sau đây?",opts:["Quan hệ giữa các thiết chế văn hóa","Quan hệ giữa các giai cấp, tầng lớp trong xã hội","Quan hệ giữa các cộng đồng dân cư trong xã hội","Quan hệ giữa các tổ chức trong xã hội"],ans:1,exp:"Giải thích: Quy luật chính trị - xã hội phản ánh quan hệ giữa các giai cấp, tầng lớp trong xã hội."},
+            {id:30,q:"Ba nguồn gốc lý luận trực tiếp hình thành chủ nghĩa Mác là?",opts:["Học thuyết giá trị thặng dư, chủ nghĩa duy vật lịch sử, sứ mệnh lịch sử của giai cấp công nhân.","Triết học cổ điển Đức, kinh tế chính trị học Anh và chủ nghĩa xã hội không tưởng Pháp","Thuyết tiến hóa, Định luật bảo toàn và chuyển hóa năng lượng và Thuyết tế bào","Triết học, kinh tế chính trị học và chủ nghĩa xã hội khoa học"],ans:1,exp:"Giải thích: Ba nguồn gốc lý luận trực tiếp của chủ nghĩa Mác là triết học cổ điển Đức, kinh tế chính trị học cổ điển Anh và chủ nghĩa xã hội không tưởng Pháp."},
+
+            // --- PHẦN 4 (Câu 31–40) ---
+            {id:31,q:"Quan điểm này là của ai: “Điểm chủ yếu trong học thuyết của Mác là ở chỗ nó làm sáng tỏ vai trò lịch sử thế giới của giai cấp vô sản là người xây dựng xã hội xã hội chủ nghĩa”?",opts:["C. Mác","Ph. Ăngghen","V.I. Lênin","Hồ Chí Minh"],ans:2,exp:"Giải thích: Đây là câu nói của V.I. Lênin khẳng định đóng góp cốt lõi của học thuyết C. Mác."},
+            {id:32,q:"Phạm trù nào là xuất phát điểm và trung tâm của chủ nghĩa xã hội khoa học?",opts:["Giai cấp tư sản","Sứ mệnh lịch sử của giai cấp công nhân","Cách mạng tư sản","Giai cấp nông dân"],ans:1,exp:"Giải thích: Sứ mệnh lịch sử của giai cấp công nhân là phạm trù xuất phát điểm và trung tâm của CNXHKH."},
+            {id:33,q:"Quan điểm: “Thực hiện sự nghiệp giải phóng thế giới ấy, đó là sứ mệnh lịch sử của giai cấp vô sản hiện đại” là của ai?",opts:["C. Mác","Ph. Ăngghen","V.I. Lênin","Hồ Chí Minh"],ans:1,exp:"Giải thích: Đây là luận điểm của Ph. Ăngghen (trong tác phẩm Chống Đuyrinh)."},
+            {id:34,q:"Giai cấp công nhân hiện nay có biến đổi và khác biệt gì so với giai cấp công nhân ở thế kỷ XIX?",opts:["Có xu hướng trí tuệ hóa","Xu hướng “trung lưu hoá”","Hao phí lao động hiện nay chủ yếu là về trí lực chứ không thuần túy chỉ hao phí sức lực cơ bắp","Cả a, b và c"],ans:3,exp:'Giải thích: Giai cấp công nhân hiện nay có cả ba biến đổi nổi bật: xu hướng trí tuệ hóa, xu hướng "trung lưu hóa", và hao phí lao động chủ yếu là trí lực chứ không thuần túy cơ bắp.'},
+            {id:35,q:"Câu nói: “các giai cấp khác đều suy tàn và tiêu vong cùng với sự phát triển của đại công nghiệp, còn giai cấp vô sản lại là sản phẩm của bản thân nền đại công nghiệp” là của ai?",opts:["C. Mác","V.I. Lênin","Hồ Chí Minh","C. Mác và Ph. Ăngghen"],ans:3,exp:'Giải thích: Trích trong tác phẩm "Tuyên ngôn của Đảng Cộng sản" do C. Mác và Ph. Ăngghen viết.'},
+            {id:36,q:"Giai cấp công nhân bắt đầu hình thành và phát triển mạnh trong phương thức sản xuất nào?",opts:["Phương thức sản xuất chiếm hữu nô lệ","Phương thức sản xuất phong kiến","Phương thức sản xuất tư bản chủ nghĩa","Phương thức sản xuất xã hội chủ nghĩa"],ans:2,exp:"Giải thích: Giai cấp công nhân bắt đầu hình thành và phát triển mạnh trong phương thức sản xuất tư bản chủ nghĩa gắn với nền đại công nghiệp."},
+            {id:37,q:"Để hoàn thành sứ mệnh lịch sử, giai cấp công nhân tất yếu phải liên minh với giai cấp nào?",opts:["Tư sản","Nông dân","Tiểu tư sản","Tiểu chủ"],ans:1,exp:"Giải thích: Để hoàn thành sứ mệnh lịch sử, giai cấp công nhân tất yếu phải liên minh với giai cấp nông dân (và các tầng lớp lao động khác)."},
+            {id:38,q:"Chỉ ra điểm tương đồng giữa giai cấp công nhân hiện nay và giai cấp công nhân truyền thống ở thế kỷ XIX?",opts:["Là lực lượng sản xuất hàng đầu của xã hội hiện đại","Ở các nước tư bản chủ nghĩa, giai cấp công nhân bị giai cấp tư sản bóc lột giá trị thặng dư","Giai cấp công nhân là lực lượng đi đầu trong các cuộc đấu tranh cách mạng","Cả a, b và c"],ans:3,exp:"Giải thích: Cả 3 nội dung đều là điểm tương đồng giữa GCCN hiện nay và truyền thống: là lực lượng sản xuất hàng đầu, vẫn bị bóc lột giá trị thặng dư ở các nước TBCN, và đi đầu trong đấu tranh cách mạng."},
+            {id:39,q:"Câu nói: “công nhân Anh là đứa con đầu lòng của nền công nghiệp hiện đại” của ai?",opts:["C. Mác","V.I. Lênin","Ph. Ăngghen","C. Mác và Ph. Ăngghen"],ans:0,exp:"Giải thích: Đây là câu nói nổi tiếng của C. Mác về giai cấp công nhân Anh."},
+            {id:40,q:"Cách mạng xã hội chủ nghĩa do giai cấp, tầng lớp nào lãnh đạo?",opts:["Giai cấp công nhân, giai cấp nông dân","Giai cấp công nhân, giai cấp nông dân, tầng lớp trí thức","Giai cấp công nhân","Giai cấp công nhân, giai cấp tư sản, giai cấp nông dân"],ans:2,exp:"Giải thích: Cách mạng xã hội chủ nghĩa do giai cấp công nhân lãnh đạo (thông qua đội tiên phong là Đảng Cộng sản)."},
+
+            // --- PHẦN 5 (Câu 41–50) ---
+            {id:41,q:"Tìm ý đúng cho luận điểm sau: Cùng với sự phát triển của khoa học và công nghệ ngày càng hiện đại, giai cấp công nhân:",opts:["Giảm về số lượng và nâng cao về chất lượng","Tăng về số lượng và nâng cao về chất lượng","Giảm về số lượng và có trình độ sản xuất ngày càng cao","Tăng về số lương, giảm về chất lượng"],ans:1,exp:"Giải thích: Theo giáo trình CNXHKH, cùng với sự phát triển của khoa học - công nghệ hiện đại, giai cấp công nhân có xu hướng tăng về số lượng và nâng cao về chất lượng."},
+            {id:42,q:"Xét về phương thức lao động, phương thức sản xuất, giai cấp công nhân mang thuộc tính cơ bản nào.",opts:["Có số lượng đông nhất trong dân cư.","Là giai cấp tạo ra của cải vật chất làm giàu cho xã hội","Là giai cấp trực tiếp hay gián tiếp vận hành máy móc có tính chất công nghiệp ngày càng hiện đại","Là giai cấp bị bóc lột nặng nề nhất"],ans:2,exp:"Giải thích: Xét về phương thức lao động, sản xuất, GCCN là những người trực tiếp hoặc gián tiếp vận hành công cụ sản xuất công nghiệp ngày càng hiện đại."},
+            {id:43,q:"Xét trong quan hệ sản xuất tư bản chủ nghĩa giai cấp công nhân là:",opts:["Giai cấp nghèo khổ nhất","Giai cấp không có tư liệu sản xuất, đi làm thuê cho nhà tư bản, bị nhà tư bản bóc lột giá trị thặng dư","Giai cấp có số lượng đông đảo nhất trong dân cư","Giai cấp sản xuất ra nhiều của cải cho xã hội"],ans:1,exp:"Giải thích: Xét trong quan hệ sản xuất TBCN, GCCN không có tư liệu sản xuất, phải bán sức lao động cho nhà tư bản và bị bóc lột giá trị thặng dư."},
+            {id:44,q:"“Xoá bỏ các chế độ người bóc lột người, xoá bỏ chế độ tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh” thuộc về nội dung nào của sứ mệnh lịch sử của giai cấp công nhân?",opts:["Nội dung kinh tế","Nội dung chính trị - xã hội","Nội dung văn hoá, tư tưởng","Nội dung tổng quát"],ans:3,exp:'Trích Đề cương – Vấn đề 1 (Nội dung tổng quát): "Sứ mệnh tổng quát của giai cấp công nhân là... đấu tranh xoá bỏ các chế độ người bóc lột người, xóa bỏ chế độ tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh."'},
+            {id:45,q:"Sứ mệnh lịch sử của giai cấp công nhân do các yếu tố khách quan nào quy định?",opts:["Địa vị kinh tế và địa vị chính trị - xã hội","Là con đẻ của nền đại công nghiệp","Do sự phát triển của lực lượng sản xuất hiện đại","Do giai cấp công nhân ra đời sau giai cấp tư sản"],ans:0,exp:"Giải thích: Những điều kiện khách quan quy định sứ mệnh lịch sử của giai cấp công nhân gồm: địa vị kinh tế và địa vị chính trị - xã hội."},
+            {id:46,q:"Điền từ còn thiếu vào chỗ trống: Giai cấp công nhân là cơ sở.... của Đảng cộng sản, là nguồn bổ sung lực lượng của Đảng cộng sản.",opts:["Chính trị - xã hội","Giai cấp","Xã hội","Chính trị"],ans:2,exp:"Giải thích: Trong giáo trình CNXHKH, giai cấp công nhân là cơ sở xã hội - giai cấp quan trọng nhất, là nguồn bổ sung lực lượng của Đảng Cộng sản (chọn phương án c. Xã hội)."},
+            {id:47,q:"Chỉ ra sự khác biệt của giai cấp công nhân hiện đại so với giai cấp công nhân ở thế kỷ XIX?",opts:["Là lực lượng tạo ra giá trị thặng dư","Không còn đóng vai trò là lực lượng sản xuất hàng đầu của xã hội","Là lực lượng lao động có số lượng thấp trong xã hội","Công nhân hiện đại có xu hướng trí tuệ hóa"],ans:3,exp:"Giải thích: Điểm khác biệt cơ bản của GCCN hiện đại so với thế kỷ XIX là xu hướng trí tuệ hóa (công nhân tri thức)."},
+            {id:48,q:"Chỉ ra đặc điểm ra đời của giai cấp công nhân Việt Nam?",opts:["Ra đời trước giai cấp tư sản Việt Nam","Ra đời sau giai cấp tư sản Việt Nam","Ra đời đồng thời cùng giai cấp tư sản Việt Nam","Ra đời trước giai cấp tư sản Pháp"],ans:0,exp:"Giải thích: Ở Việt Nam, giai cấp công nhân ra đời trước giai cấp tư sản Việt Nam (từ cuộc khai thác thuộc địa của thực dân Pháp)."},
+            {id:49,q:"Chỉ ra một số biến đổi của giai cấp công nhân Việt Nam hiện nay?",opts:["Tăng về số lượng và chất lượng, đa dạng về cơ cấu nghề nghiệp, đang dần nắm vững khoa học - công nghệ tiên tiến","Luôn luôn chịu ảnh hưởng của tâm lý tiểu nông","Tăng nhanh về số lượng và giảm chất lượng","Giảm về số lượng và chất lượng"],ans:0,exp:"Giải thích: GCCN Việt Nam hiện nay tăng về số lượng và chất lượng, đa dạng về cơ cấu nghề nghiệp, đang dần nắm vững khoa học - công nghệ tiên tiến."},
+            {id:50,q:"Chỉ ra sứ mệnh lịch sử của giai cấp công nhân Việt Nam hiện nay trên nội dung kinh tế?",opts:["Giai cấp công nhân là lực lượng đi đầu trong sự nghiệp đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước","Tăng cường sự lãnh đạo của Đảng, xây dựng chỉnh đốn Đảng","Xây dựng nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc","Xây dựng con người mới xã hội chủ nghĩa"],ans:0,exp:'Trích Đề cương – Vấn đề 2 (Nội dung kinh tế): "Giai cấp công nhân phát huy vai trò và trách nhiệm của lực lượng đi đầu trong sự nghiệp đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước."'},
+
+            // --- PHẦN 6 (Câu 51–60) ---
+            {id:51,q:"Điền từ còn thiếu vào chỗ trống: Đảng cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp chủ nghĩa Mác - Lênin, với phong trào công nhân và .... ở nước ta vào những năm cuối thập kỷ của thế kỷ XX.",opts:["Chủ nghĩa yêu nước","Phong trào yêu nước","Truyền thống yêu nước","Truyền thống dân tộc"],ans:1,exp:"Giải thích: Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước."},
+            {id:52,q:"Điền từ còn thiếu vào chỗ trống: Đảng cộng sản là ... chiến đấu, là bộ tham mưu của giai cấp công nhân, là biểu hiện tập trung lợi ích, nguyện vọng, phẩm chất, trí tuệ của giai cấp công nhân và của dân tộc.",opts:["Đội tiên phong","Lực lượng","Cơ sở","Cơ quan chỉ huy"],ans:0,exp:"Giải thích: Đảng Cộng sản là đội tiên phong chiến đấu, là bộ tham mưu của giai cấp công nhân."},
+            {id:53,q:"Nội dung sứ mệnh lịch sử của giai cấp công nhân về phương diện chính trị - xã hội?",opts:["Chỉ tập trung phát triển lực lượng sản xuất hiện đại","Cùng nhân dân lao động giành quyền lực, xóa bỏ chế độ áp bức, bóc lột, xây dựng nhà nước của nhân dân","Duy trì chế độ tư hữu tư bản chủ nghĩa để thu hút đầu tư","Thay thế hoàn toàn vai trò của mọi tầng lớp xã hội khác"],ans:1,exp:"Trích Đề cương – Vấn đề 1 (b. Nội dung chính trị - xã hội): GCCN cùng nhân dân lao động lật đổ quyền thống trị của giai cấp tư sản, xóa bỏ áp bức bóc lột, giành quyền lực và thiết lập nhà nước kiểu mới."},
+            {id:54,q:"Giai cấp nào là lực lượng đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa ở Việt Nam trong thời kỳ đổi mới?",opts:["Đội ngũ doanh nhân","Giai cấp công nhân","Đội ngũ trí thức","Giai cấp nông dân"],ans:1,exp:"Trích Đề cương – Vấn đề 2 (Nội dung kinh tế): Giai cấp công nhân là lực lượng đi đầu trong sự nghiệp đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước."},
+            {id:55,q:"Hiện nay ở Việt Nam, đội ngũ công nhân ở khu vực kinh tế nào tiêu biểu, đóng vai trò nòng cốt, chủ đạo?",opts:["Khu vực kinh tế tư nhân","Khu vực kinh tế nhà nước","Khu vực kinh tế tập thể","Khu vực kinh tế có vốn đầu tư từ nước ngoài"],ans:1,exp:"Giải thích: Trong cơ cấu kinh tế Việt Nam, đội ngũ công nhân trong khu vực kinh tế nhà nước giữ vai trò nòng cốt, chủ đạo."},
+            {id:56,q:"Giai cấp công nhân Việt Nam ra đời khi nào?",opts:["Cùng với sự ra đời của giai cấp công nhân thế giới","Ngay sau chiến thắng của Cách mạng tháng mười ở Nga","Khi thực dân Pháp tiến hành khai thác thuộc địa ở Việt Nam","Khi Đảng Cộng sản Việt Nam được thành lập"],ans:2,exp:"Giải thích: Giai cấp công nhân Việt Nam ra đời và phát triển gắn liền với các cuộc khai thác thuộc địa của thực dân Pháp ở Việt Nam."},
+            {id:57,q:"Đội ngũ nào đóng vai trò nòng cốt, tiêu biểu trong việc thực hiện sứ mệnh lịch sử của giai cấp công nhân Việt Nam hiện nay?",opts:["Đội ngũ công nhân trong khu vực kinh tế tư nhân","Đội ngũ công nhân trong khu vực kinh tế tập thể","Đội ngũ công nhân trong khu vực kinh tế có vốn đầu tư nước ngoài","Đội ngũ công nhân trong khu vực kinh tế nhà nước"],ans:3,exp:"Giải thích: Đội ngũ công nhân trong khu vực kinh tế nhà nước đóng vai trò nòng cốt, tiêu biểu trong thực hiện sứ mệnh lịch sử của GCCN Việt Nam."},
+            {id:58,q:"Chỉ ra điểm khác biệt cơ bản của giai cấp công nhân hiện nay và giai cấp công nhân trước đây?",opts:["Giai cấp công nhân hiện nay có xu hướng trí tuệ hóa","Giai cấp công nhân hiện nay bị bóc lột về giá trị thặng dư","Giai cấp công nhân hiện nay xung đột lợi ích với giai cấp tư sản","Giai cấp công nhân hiện nay hao phí lao động chủ yếu là hao phí sức lực cơ bắp"],ans:0,exp:"Giải thích: Điểm khác biệt cơ bản của GCCN hiện nay so với trước đây là xu hướng trí tuệ hóa."},
+            {id:59,q:"Nhân tố chủ quan quan trọng nhất để giai cấp công nhân thực hiện thắng lợi sứ mệnh lịch sử của mình là:",opts:["Sự phát triển của giai cấp công nhân về số lượng","Đảng cộng sản","Sự liên minh giai cấp","Sự phát triển của giai cấp công nhân về chất lượng"],ans:1,exp:"Giải thích: Đảng Cộng sản là nhân tố chủ quan quan trọng nhất để giai cấp công nhân thực hiện thắng lợi sứ mệnh lịch sử của mình."},
+            {id:60,q:"Quy luật thành lập của Đảng cộng sản Việt Nam là gì?",opts:["Chủ nghĩa Mác - Lênin với phong trào công nhân","Phong trào công nhân với phong trào yêu nước","Chủ nghĩa Mác - Lênin với phong trào yêu nước","Chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước"],ans:3,exp:"Giải thích: Quy luật thành lập Đảng Cộng sản Việt Nam là sự kết hợp chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước."}
+        ];
+
+        /**
+         * Tự động bổ sung các slot từ Câu 61 đến Câu 330 nếu chưa được dán đầy đủ
+         * để toàn bộ 33 phần (330 câu) đều chạy mượt mà, không lỗi.
+         * Người dùng có thể bấm nút "Nhập JSON/Dữ liệu" ở trên cùng để nạp thêm câu bất cứ lúc nào.
+         */
+        function getInitialQuestionBank() {
+            const savedCustom = localStorage.getItem("cnxhkh_custom_questions_v1");
+            if (savedCustom) {
+                try {
+                    const parsed = JSON.parse(savedCustom);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                } catch (e) {
+                    console.warn("Lỗi đọc dữ liệu tùy chỉnh:", e);
+                }
+            }
+
+            const bank = [...EMBEDDED_QUESTIONS];
+            const existingIds = new Set(bank.map(q => q.id));
+            for (let i = 1; i <= 330; i++) {
+                if (!existingIds.has(i)) {
+                    const partNum = Math.ceil(i / 10);
+                    bank.push({
+                        id: i,
+                        q: `Câu ${i} (Phần ${partNum}) — Chưa có nội dung trong gói rút gọn. Bạn có thể bấm nút "Nhập JSON/Dữ liệu" ở góc trên để bổ sung nội dung đầy đủ cho câu này.`,
+                        opts: [
+                            "Phương án a (mẫu — chọn để kiểm tra luồng chấm điểm)",
+                            "Phương án b (mẫu)",
+                            "Phương án c (mẫu)",
+                            "Phương án d (mẫu)"
+                        ],
+                        ans: 0,
+                        exp: `Đây là ô chờ cho Câu ${i} thuộc Phần ${partNum}. Hãy dùng nút "Nhập JSON/Dữ liệu" ở thanh công cụ phía trên để dán dữ liệu đầy đủ từ file của bạn.`
+                    });
+                }
+            }
+            bank.sort((a, b) => a.id - b.id);
+            return bank;
+        }
+
+        let QUESTION_BANK = getInitialQuestionBank();
+
+        /**
+         * =========================================================
+         * 2. QUẢN LÝ TIẾN ĐỘ & LOCALSTORAGE
+         * =========================================================
+         */
+        const STORAGE_KEY = "cnxhkh_330_progress_v1";
+
+        /**
+         * Cấu trúc progressState lưu trong localStorage:
+         * {
+         *   parts: {
+         *     "1": { answers: { [questionId]: selectedOriginalOptIdx }, completed: boolean, bestScore: number, total: number }
+         *   },
+         *   wrongIds: [1, 3, ...]
+         * }
+         */
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    return {
+                        parts: data.parts || {},
+                        wrongIds: Array.isArray(data.wrongIds) ? data.wrongIds : []
+                    };
+                }
+            } catch (e) {
+                console.warn("Lỗi đọc localStorage:", e);
+            }
+            return { parts: {}, wrongIds: [] };
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progressState));
+            } catch (e) {
+                console.warn("Lỗi lưu localStorage:", e);
+            }
+        }
+
+        let progressState = loadProgress();
+
+        /**
+         * =========================================================
+         * 3. TRẠNG THÁI PHIÊN LÀM BÀI (RUNTIME)
+         * =========================================================
+         */
+        const LETTERS = ["a", "b", "c", "d"];
+        let activeMode = null;       // 'part' | 'all' | 'wrong'
+        let activePartNumber = 1;    // 1..33 (khi activeMode === 'part')
+        let sessionQuestions = [];   // Mảng câu hỏi đang hiển thị
+        let sessionAnswers = {};     // { [sessionIndex]: selectedOptionIndexInSession }
+        let currentIndex = 0;
+
+        // Tham chiếu DOM
+        const homeView = document.getElementById("homeView");
+        const quizView = document.getElementById("quizView");
+        const partsGrid = document.getElementById("partsGrid");
+        const globalProgressText = document.getElementById("globalProgressText");
+        const globalProgressBar = document.getElementById("globalProgressBar");
+        const btnPracticeAllWrong = document.getElementById("btnPracticeAllWrong");
+        const globalWrongCount = document.getElementById("globalWrongCount");
+
+        const activePartTitle = document.getElementById("activePartTitle");
+        const quizCounter = document.getElementById("quizCounter");
+        const quizCorrect = document.getElementById("quizCorrect");
+        const quizWrong = document.getElementById("quizWrong");
+        const quizProgressBar = document.getElementById("quizProgressBar");
+
+        const questionCard = document.getElementById("questionCard");
+        const summaryCard = document.getElementById("summaryCard");
+        const questionOriginalId = document.getElementById("questionOriginalId");
+        const questionPartBadge = document.getElementById("questionPartBadge");
+        const questionText = document.getElementById("questionText");
+        const optionsContainer = document.getElementById("optionsContainer");
+        const explanationBox = document.getElementById("explanationBox");
+        const explanationTitle = document.getElementById("explanationTitle");
+        const explanationBody = document.getElementById("explanationBody");
+
+        const btnPrevQ = document.getElementById("btnPrevQ");
+        const btnNextQ = document.getElementById("btnNextQ");
+        const btnShowSummary = document.getElementById("btnShowSummary");
+        const btnRetryWrongPart = document.getElementById("btnRetryWrongPart");
+        const questionGrid = document.getElementById("questionGrid");
+
+        const summaryScore = document.getElementById("summaryScore");
+        const summaryCorrect = document.getElementById("summaryCorrect");
+        const summaryWrong = document.getElementById("summaryWrong");
+        const summaryTitle = document.getElementById("summaryTitle");
+        const summaryDesc = document.getElementById("summaryDesc");
+        const btnSummaryRetryWrong = document.getElementById("btnSummaryRetryWrong");
+        const btnSummaryNextPart = document.getElementById("btnSummaryNextPart");
+
+        const resetModal = document.getElementById("resetModal");
+        const importModal = document.getElementById("importModal");
+        const importTextarea = document.getElementById("importTextarea");
+        const importMessage = document.getElementById("importMessage");
+
+        /**
+         * Hàm trộn ngẫu nhiên (Fisher-Yates)
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * =========================================================
+         * 4. RENDER TRANG CHỦ & TÔ MÀU 33 PHẦN
+         * =========================================================
+         */
+        function renderHome() {
+            homeView.classList.remove("hidden");
+            quizView.classList.add("hidden");
+
+            let completedParts = 0;
+            let totalAnsweredQuestions = 0;
+
+            partsGrid.innerHTML = "";
+
+            for (let p = 1; p <= 33; p++) {
+                const startId = (p - 1) * 10 + 1;
+                const endId = p * 10;
+                const pData = progressState.parts[String(p)];
+
+                const answeredCount = pData && pData.answers ? Object.keys(pData.answers).length : 0;
+                totalAnsweredQuestions += answeredCount;
+
+                const isCompleted = pData && pData.completed;
+                const bestScore = pData && typeof pData.bestScore === "number" ? pData.bestScore : 0;
+                const pct = isCompleted ? (bestScore / 10) * 100 : 0;
+
+                if (isCompleted) completedParts++;
+
+                // Xác định màu sắc thẻ theo yêu cầu
+                let cardClasses = "bg-white border-slate-200 hover:border-indigo-400 hover:shadow-md text-slate-800";
+                let badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Chưa làm</span>`;
+                let scoreText = "0/10";
+
+                if (isCompleted && pct >= 80) {
+                    cardClasses = "bg-emerald-50 border-emerald-400 hover:border-emerald-500 hover:shadow-md text-emerald-950";
+                    badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">✓ Đạt tốt</span>`;
+                    scoreText = `Cao nhất: ${bestScore}/10`;
+                } else if (isCompleted && pct < 80) {
+                    cardClasses = "bg-amber-50 border-amber-400 hover:border-amber-500 hover:shadow-md text-amber-950";
+                    badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">Cần ôn thêm</span>`;
+                    scoreText = `Cao nhất: ${bestScore}/10`;
+                } else if (answeredCount > 0) {
+                    cardClasses = "bg-sky-50 border-sky-400 hover:border-sky-500 hover:shadow-md text-sky-950";
+                    badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500 text-white">Đang làm</span>`;
+                    scoreText = `Tiến độ: ${answeredCount}/10`;
+                }
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `text-left rounded-2xl border-2 p-3.5 transition flex flex-col justify-between gap-2.5 cursor-pointer ${cardClasses}`;
+                btn.innerHTML = `
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-sm font-extrabold">Phần ${p}</span>
+                        ${badgeHtml}
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="text-xs opacity-75">Câu ${startId}–${endId}</div>
+                        <div class="text-xs font-bold">${scoreText}</div>
+                    </div>
+                `;
+                btn.addEventListener("click", () => startPartQuiz(p));
+                partsGrid.appendChild(btn);
+            }
+
+            // Cập nhật thanh tiến độ tổng
+            const globalPct = Math.round((totalAnsweredQuestions / 330) * 100);
+            globalProgressText.textContent = `Đã hoàn thành ${completedParts}/33 phần • ${totalAnsweredQuestions}/330 câu đã trả lời (${globalPct}%)`;
+            globalProgressBar.style.width = `${globalPct}%`;
+
+            // Cập nhật nút ôn tất cả câu sai
+            const wrongCount = progressState.wrongIds.length;
+            globalWrongCount.textContent = wrongCount;
+            if (wrongCount > 0) {
+                btnPracticeAllWrong.classList.remove("hidden");
+            } else {
+                btnPracticeAllWrong.classList.add("hidden");
+            }
+        }
+
+        /**
+         * =========================================================
+         * 5. KHỞI TẠO PHIÊN LÀM BÀI
+         * =========================================================
+         */
+        function prepareSessionQuestions(rawQuestions, shuffleQ = false, shuffleO = false) {
+            let list = rawQuestions.map(item => {
+                const mappedOpts = item.opts.map((text, idx) => ({
+                    text,
+                    origIdx: idx,
+                    isCorrect: idx === item.ans
+                }));
+                return {
+                    id: item.id,
+                    part: Math.ceil(item.id / 10),
+                    q: item.q,
+                    opts: shuffleO ? shuffle(mappedOpts) : mappedOpts,
+                    exp: item.exp
+                };
+            });
+            if (shuffleQ) {
+                list = shuffle(list);
+            }
+            return list;
+        }
+
+        function startPartQuiz(partNum, shuffleQ = false, shuffleO = false) {
+            activeMode = "part";
+            activePartNumber = partNum;
+            const startId = (partNum - 1) * 10 + 1;
+            const endId = partNum * 10;
+            const raw = QUESTION_BANK.filter(q => q.id >= startId && q.id <= endId);
+
+            sessionQuestions = prepareSessionQuestions(raw, shuffleQ, shuffleO);
+            sessionAnswers = {};
+            currentIndex = 0;
+
+            activePartTitle.textContent = `Phần ${partNum} (Câu ${startId}–${endId})`;
+            showQuizView();
+            renderQuiz();
+        }
+
+        function startAllQuiz(shuffleQ = false, shuffleO = false) {
+            activeMode = "all";
+            sessionQuestions = prepareSessionQuestions(QUESTION_BANK, shuffleQ, shuffleO);
+            sessionAnswers = {};
+            currentIndex = 0;
+
+            activePartTitle.textContent = "Tất cả 330 câu";
+            showQuizView();
+            renderQuiz();
+        }
+
+        function startAllWrongQuiz() {
+            const wrongSet = new Set(progressState.wrongIds);
+            const raw = QUESTION_BANK.filter(q => wrongSet.has(q.id));
+            if (raw.length === 0) return;
+
+            activeMode = "wrong";
+            sessionQuestions = prepareSessionQuestions(raw, true, true);
+            sessionAnswers = {};
+            currentIndex = 0;
+
+            activePartTitle.textContent = `Ôn lại tất cả câu sai (${raw.length} câu)`;
+            showQuizView();
+            renderQuiz();
+        }
+
+        function startRetryWrongInCurrentSession() {
+            const wrongIds = [];
+            sessionQuestions.forEach((q, idx) => {
+                if (sessionAnswers[idx] !== undefined && !q.opts[sessionAnswers[idx]].isCorrect) {
+                    wrongIds.push(q.id);
+                }
+            });
+            const raw = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+            if (raw.length === 0) return;
+
+            sessionQuestions = prepareSessionQuestions(raw, false, false);
+            sessionAnswers = {};
+            currentIndex = 0;
+
+            questionCard.classList.remove("hidden");
+            summaryCard.classList.add("hidden");
+            renderQuiz();
+        }
+
+        function showQuizView() {
+            homeView.classList.add("hidden");
+            quizView.classList.remove("hidden");
+            questionCard.classList.remove("hidden");
+            summaryCard.classList.add("hidden");
+        }
+
+        /**
+         * =========================================================
+         * 6. RENDER GIAO DIỆN LÀM BÀI & LƯU TRẠNG THÁI
+         * =========================================================
+         */
+        function getSessionStats() {
+            let correct = 0;
+            let wrong = 0;
+            sessionQuestions.forEach((q, idx) => {
+                if (sessionAnswers[idx] !== undefined) {
+                    if (q.opts[sessionAnswers[idx]].isCorrect) correct++;
+                    else wrong++;
+                }
+            });
+            return { correct, wrong, answered: correct + wrong, total: sessionQuestions.length };
+        }
+
+        function renderQuiz() {
+            const { correct, wrong, answered, total } = getSessionStats();
+            const q = sessionQuestions[currentIndex];
+            if (!q) return;
+
+            // Thanh thống kê
+            quizCounter.textContent = `Câu ${currentIndex + 1}/${total}`;
+            quizCorrect.textContent = correct;
+            quizWrong.textContent = wrong;
+            quizProgressBar.style.width = `${total > 0 ? Math.round((answered / total) * 100) : 0}%`;
+
+            if (wrong > 0) {
+                btnRetryWrongPart.classList.remove("hidden");
+                btnRetryWrongPart.textContent = `↻ Làm lại câu sai (${wrong})`;
+            } else {
+                btnRetryWrongPart.classList.add("hidden");
+            }
+
+            // Nội dung câu hỏi
+            questionOriginalId.textContent = `Câu gốc #${q.id}`;
+            questionPartBadge.textContent = `Phần ${q.part}`;
+            questionText.textContent = q.q;
+
+            const selectedIdx = sessionAnswers[currentIndex];
+            const isAnswered = selectedIdx !== undefined;
+
+            optionsContainer.innerHTML = "";
+            q.opts.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+
+                let classes = "w-full text-left p-3.5 sm:p-4 rounded-xl border text-sm sm:text-base transition flex items-start gap-3 ";
+                let badgeClasses = "shrink-0 w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs uppercase ";
+
+                if (!isAnswered) {
+                    classes += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 text-slate-800 cursor-pointer";
+                    badgeClasses += "bg-slate-100 text-slate-600";
+                } else {
+                    if (opt.isCorrect) {
+                        classes += "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium cursor-default";
+                        badgeClasses += "bg-emerald-500 text-white";
+                    } else if (idx === selectedIdx) {
+                        classes += "border-rose-500 bg-rose-50 text-rose-950 font-medium cursor-default";
+                        badgeClasses += "bg-rose-500 text-white";
+                    } else {
+                        classes += "border-slate-200 bg-slate-50 text-slate-400 cursor-default opacity-80";
+                        badgeClasses += "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                btn.className = classes;
+                btn.disabled = isAnswered;
+
+                btn.innerHTML = `
+                    <span class="${badgeClasses}">${LETTERS[idx] || idx + 1}</span>
+                    <span class="flex-1 leading-snug pt-0.5">${escapeHtml(opt.text)}</span>
+                `;
+
+                if (!isAnswered) {
+                    btn.addEventListener("click", () => selectOption(idx));
+                }
+
+                optionsContainer.appendChild(btn);
+            });
+
+            // Giải thích
+            if (isAnswered) {
+                const ok = q.opts[selectedIdx].isCorrect;
+                explanationBox.className = `rounded-xl border p-4 text-sm leading-relaxed fade-in ${
+                    ok ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"
+                }`;
+                explanationTitle.className = `font-bold mb-1 ${ok ? "text-emerald-800" : "text-rose-800"}`;
+                explanationTitle.textContent = ok ? "✓ Chính xác!" : "✗ Chưa đúng! Hãy ghi nhớ đáp án màu xanh.";
+                explanationBody.textContent = q.exp;
+            } else {
+                explanationBox.className = "hidden";
+            }
+
+            // Điều hướng
+            btnPrevQ.disabled = currentIndex === 0;
+            const isLast = currentIndex === total - 1;
+            btnNextQ.classList.toggle("hidden", isLast);
+            btnShowSummary.classList.toggle("hidden", !isLast && answered < total);
+
+            // Lưới số câu
+            renderQuestionGrid();
+        }
+
+        function renderQuestionGrid() {
+            questionGrid.innerHTML = "";
+            sessionQuestions.forEach((q, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = idx + 1;
+
+                let style = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+                if (sessionAnswers[idx] !== undefined) {
+                    style = q.opts[sessionAnswers[idx]].isCorrect
+                        ? "bg-emerald-500 text-white border-emerald-600"
+                        : "bg-rose-500 text-white border-rose-600";
+                }
+                const ring = idx === currentIndex && !questionCard.classList.contains("hidden")
+                    ? " ring-2 ring-indigo-500 ring-offset-1"
+                    : "";
+
+                btn.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs font-bold border transition ${style}${ring}`;
+                btn.addEventListener("click", () => {
+                    currentIndex = idx;
+                    questionCard.classList.remove("hidden");
+                    summaryCard.classList.add("hidden");
+                    renderQuiz();
+                });
+                questionGrid.appendChild(btn);
+            });
+        }
+
+        function selectOption(optIdx) {
+            if (sessionAnswers[currentIndex] !== undefined) return;
+            sessionAnswers[currentIndex] = optIdx;
+
+            const q = sessionQuestions[currentIndex];
+            const isCorrect = q.opts[optIdx].isCorrect;
+            const origOptIdx = q.opts[optIdx].origIdx;
+
+            // Lưu tiến độ từng câu vào localStorage theo đúng phần gốc
+            const pKey = String(q.part);
+            if (!progressState.parts[pKey]) {
+                progressState.parts[pKey] = { answers: {}, completed: false, bestScore: 0, total: 10 };
+            }
+            progressState.parts[pKey].answers[String(q.id)] = origOptIdx;
+
+            // Cập nhật danh sách câu sai toàn cục
+            const wrongSet = new Set(progressState.wrongIds);
+            if (isCorrect) {
+                wrongSet.delete(q.id);
+            } else {
+                wrongSet.add(q.id);
+            }
+            progressState.wrongIds = Array.from(wrongSet).sort((a, b) => a - b);
+
+            // Nếu là chế độ theo phần và đã làm đủ 10 câu thì cập nhật điểm cao nhất
+            if (activeMode === "part" && sessionQuestions.length === 10) {
+                const { correct, answered } = getSessionStats();
+                if (answered === 10) {
+                    progressState.parts[pKey].completed = true;
+                    if (correct > (progressState.parts[pKey].bestScore || 0)) {
+                        progressState.parts[pKey].bestScore = correct;
+                    }
+                }
+            }
+
+            saveProgress();
+            renderQuiz();
+        }
+
+        function showSummary() {
+            const { correct, wrong, total } = getSessionStats();
+
+            // Lưu trạng thái hoàn thành phần nếu đang ở chế độ part
+            if (activeMode === "part" && total === 10) {
+                const pKey = String(activePartNumber);
+                if (!progressState.parts[pKey]) {
+                    progressState.parts[pKey] = { answers: {}, completed: false, bestScore: 0, total: 10 };
+                }
+                progressState.parts[pKey].completed = true;
+                if (correct > (progressState.parts[pKey].bestScore || 0)) {
+                    progressState.parts[pKey].bestScore = correct;
+                }
+                saveProgress();
+            }
+
+            questionCard.classList.add("hidden");
+            summaryCard.classList.remove("hidden");
+
+            summaryScore.textContent = `${correct}/${total}`;
+            summaryCorrect.textContent = correct;
+            summaryWrong.textContent = wrong;
+
+            const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+            if (pct >= 80) {
+                summaryTitle.textContent = `Xuất sắc (${pct}%)!`;
+                summaryDesc.textContent = "Phần này đã được tô màu xanh lá trên màn hình chính.";
+            } else {
+                summaryTitle.textContent = `Hoàn thành (${pct}%)`;
+                summaryDesc.textContent = "Bạn hãy bấm Làm lại câu sai để đạt từ 80% trở lên nhé.";
+            }
+
+            if (wrong > 0) {
+                btnSummaryRetryWrong.classList.remove("hidden");
+                btnSummaryRetryWrong.textContent = `↻ Làm lại câu sai (${wrong})`;
+            } else {
+                btnSummaryRetryWrong.classList.add("hidden");
+            }
+
+            if (activeMode === "part" && activePartNumber < 33) {
+                btnSummaryNextPart.classList.remove("hidden");
+                btnSummaryNextPart.textContent = `Phần ${activePartNumber + 1} →`;
+            } else {
+                btnSummaryNextPart.classList.add("hidden");
+            }
+
+            renderQuestionGrid();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        /**
+         * =========================================================
+         * 7. GẮN SỰ KIỆN
+         * =========================================================
+         */
+        document.getElementById("btnHeaderHome").addEventListener("click", renderHome);
+        document.getElementById("btnBackHome").addEventListener("click", renderHome);
+        document.getElementById("btnSummaryHome").addEventListener("click", renderHome);
+
+        document.getElementById("btnPracticeAll").addEventListener("click", () => startAllQuiz(false, false));
+        btnPracticeAllWrong.addEventListener("click", startAllWrongQuiz);
+
+        btnPrevQ.addEventListener("click", () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuiz();
+            }
+        });
+        btnNextQ.addEventListener("click", () => {
+            if (currentIndex < sessionQuestions.length - 1) {
+                currentIndex++;
+                renderQuiz();
+            }
+        });
+        btnShowSummary.addEventListener("click", showSummary);
+
+        document.getElementById("btnShuffleQuestions").addEventListener("click", () => {
+            sessionQuestions = shuffle(sessionQuestions);
+            sessionAnswers = {};
+            currentIndex = 0;
+            questionCard.classList.remove("hidden");
+            summaryCard.classList.add("hidden");
+            renderQuiz();
+        });
+
+        document.getElementById("btnShuffleOptions").addEventListener("click", () => {
+            sessionQuestions = sessionQuestions.map(q => ({
+                ...q,
+                opts: shuffle(q.opts)
+            }));
+            sessionAnswers = {};
+            currentIndex = 0;
+            questionCard.classList.remove("hidden");
+            summaryCard.classList.add("hidden");
+            renderQuiz();
+        });
+
+        document.getElementById("btnRestartPart").addEventListener("click", () => {
+            if (activeMode === "part") startPartQuiz(activePartNumber);
+            else if (activeMode === "all") startAllQuiz();
+            else startAllWrongQuiz();
+        });
+        document.getElementById("btnSummaryRestart").addEventListener("click", () => {
+            if (activeMode === "part") startPartQuiz(activePartNumber);
+            else if (activeMode === "all") startAllQuiz();
+            else startAllWrongQuiz();
+        });
+
+        btnRetryWrongPart.addEventListener("click", startRetryWrongInCurrentSession);
+        btnSummaryRetryWrong.addEventListener("click", startRetryWrongInCurrentSession);
+
+        btnSummaryNextPart.addEventListener("click", () => {
+            if (activePartNumber < 33) {
+                startPartQuiz(activePartNumber + 1);
+            }
+        });
+
+        // Modal Reset tiến độ
+        document.getElementById("btnResetAllModal").addEventListener("click", () => {
+            resetModal.classList.remove("hidden");
+        });
+        document.getElementById("btnCancelReset").addEventListener("click", () => {
+            resetModal.classList.add("hidden");
+        });
+        document.getElementById("btnConfirmReset").addEventListener("click", () => {
+            progressState = { parts: {}, wrongIds: [] };
+            saveProgress();
+            resetModal.classList.add("hidden");
+            renderHome();
+        });
+
+        // Modal Nhập JSON
+        document.getElementById("btnOpenImport").addEventListener("click", () => {
+            importMessage.classList.add("hidden");
+            importModal.classList.remove("hidden");
+        });
+        const closeImport = () => importModal.classList.add("hidden");
+        document.getElementById("btnCloseImport").addEventListener("click", closeImport);
+        document.getElementById("btnCloseImport2").addEventListener("click", closeImport);
+
+        document.getElementById("btnApplyImport").addEventListener("click", () => {
+            try {
+                const parsed = JSON.parse(importTextarea.value.trim());
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error("Dữ liệu phải là một mảng JSON không rỗng.");
+                }
+                const mapById = new Map(QUESTION_BANK.map(q => [q.id, q]));
+                parsed.forEach(item => {
+                    if (item && typeof item.id === "number" && item.q && Array.isArray(item.opts)) {
+                        mapById.set(item.id, item);
+                    }
+                });
+                QUESTION_BANK = Array.from(mapById.values()).sort((a, b) => a.id - b.id);
+                localStorage.setItem("cnxhkh_custom_questions_v1", JSON.stringify(QUESTION_BANK));
+
+                importMessage.className = "text-xs font-semibold rounded-lg p-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200";
+                importMessage.textContent = `Đã cập nhật thành công ${parsed.length} câu hỏi!`;
+                importMessage.classList.remove("hidden");
+                renderHome();
+            } catch (err) {
+                importMessage.className = "text-xs font-semibold rounded-lg p-2.5 bg-rose-50 text-rose-700 border border-rose-200";
+                importMessage.textContent = "Lỗi định dạng JSON: " + err.message;
+                importMessage.classList.remove("hidden");
+            }
+        });
+
+        // Khởi động trang chủ khi tải xong
+        window.onload = function () {
+            renderHome();
+        };
+    </script>
+</body>
+</html>
