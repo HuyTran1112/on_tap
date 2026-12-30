@@ -889,7 +889,9 @@
         }
 
         // ===== GỬI KẾT QUẢ SANG GOOGLE SHEETS =====
-        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwp_KRH0YaKYvQFysWZXUPvLR-u9V5_OddXiKkY4gT3sK2KTHLO1CNtinhXebaDnaVG/exec"; // Dán link Web App (kết thúc bằng /exec) vào giữa hai dấu ngoặc kép
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwp_KRH0YaKYvQFysWZXUPvLR-u9V5_OddXiKkY4gT3sK2KTHLO1CNtinhXebaDnaVG/exec";
+        let userName = "";
+        try { userName = localStorage.getItem("cnxhkh_name") || ""; } catch (e) {}
         const sentSessions = new WeakSet();
 
         function sendResult() {
@@ -897,18 +899,10 @@
             if (!SHEET_URL || answered === 0 || sentSessions.has(sessionAnswers)) return;
             sentSessions.add(sessionAnswers);
 
-            let name = "";
-            try { name = localStorage.getItem("cnxhkh_name") || ""; } catch (e) {}
-            if (!name) {
-                name = (prompt("Nhập họ tên và lớp để lưu kết quả (bấm Hủy nếu không muốn gửi):") || "").trim();
-                if (!name) return;
-                try { localStorage.setItem("cnxhkh_name", name); } catch (e) {}
-            }
-
             fetch(SHEET_URL, {
                 method: "POST",
                 mode: "no-cors",
-                body: new URLSearchParams({ name, part: activePartTitle.textContent, correct, answered, total })
+                body: new URLSearchParams({ name: userName || "Ẩn danh", part: activePartTitle.textContent, correct, answered, total })
             }).catch(e => console.warn("Không gửi được kết quả:", e));
         }
 
@@ -1090,6 +1084,34 @@
         window.onload = function () {
             renderHome();
         };
+    </script>
+    <!-- Hộp hỏi tên -->
+    <div id="nameModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <form id="nameForm" class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 fade-in">
+            <label for="nameInput" class="block text-lg font-extrabold text-slate-900 mb-3">Tôi nên gọi bạn là gì?</label>
+            <input id="nameInput" type="text" required pattern=".*\S.*" maxlength="60" autocomplete="name" class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-2">
+            <p class="text-xs text-slate-500 mb-4">Tên và kết quả làm bài của bạn sẽ được lưu lại.</p>
+            <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Bắt đầu</button>
+        </form>
+    </div>
+    <button id="btnChangeName" class="hidden fixed bottom-3 right-3 z-40 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow text-xs text-slate-600"></button>
+    <script>
+        (function () {
+            const modal = document.getElementById("nameModal");
+            const input = document.getElementById("nameInput");
+            const chip = document.getElementById("btnChangeName");
+            function ask() { input.value = userName; modal.classList.remove("hidden"); input.focus(); }
+            function greet() { chip.textContent = `Chào ${userName} • Đổi tên`; chip.classList.remove("hidden"); }
+            document.getElementById("nameForm").addEventListener("submit", e => {
+                e.preventDefault();
+                userName = input.value.trim();
+                try { localStorage.setItem("cnxhkh_name", userName); } catch (err) {}
+                modal.classList.add("hidden");
+                greet();
+            });
+            chip.addEventListener("click", ask);
+            if (userName) greet(); else ask();
+        })();
     </script>
 </body>
 </html>
